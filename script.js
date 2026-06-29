@@ -103,6 +103,24 @@ const ka = {
   "Contact Us": "დაგვიკავშირდით",
   "Visit aroma": "ეწვიეთ არომას",
   "We'd love to hear from you!": "სიამოვნებით მოგისმენთ!",
+  "Full name": "სრული სახელი",
+  "Email address": "ელფოსტა",
+  "Phone number": "ტელეფონის ნომერი",
+  "Member password": "წევრის პაროლი",
+  "Message": "შეტყობინება",
+  "Nino Beridze": "ნინო ბერიძე",
+  "name@example.com": "name@example.com",
+  "Create a password": "შექმენით პაროლი",
+  "Tell us how we can help": "გვითხარით, როგორ შეგვიძლია დახმარება",
+  "Show": "ჩვენება",
+  "Hide": "დამალვა",
+  "Send message": "შეტყობინების გაგზავნა",
+  "Name must contain at least two letters.": "სახელი უნდა შეიცავდეს მინიმუმ ორ ასოს.",
+  "Enter a valid email address.": "შეიყვანეთ სწორი ელფოსტა.",
+  "Enter a valid phone number.": "შეიყვანეთ სწორი ტელეფონის ნომერი.",
+  "Password must be at least 8 characters and include a letter and a number.": "პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო და შეიცავდეს ასოსა და ციფრს.",
+  "Message must be at least 10 characters.": "შეტყობინება უნდა იყოს მინიმუმ 10 სიმბოლო.",
+  "Thanks! Your message passed validation.": "მადლობა! თქვენი შეტყობინება წარმატებით შემოწმდა.",
   "123 Coffee Street, Tbilisi, Georgia": "ყავის ქუჩა 123, თბილისი, საქართველო",
   "Mon - Sun: 8:00 AM - 10:00 PM": "ორშ - კვი: 8:00 - 22:00",
   "Quick Links": "სწრაფი ბმულები",
@@ -225,6 +243,10 @@ const menuResultNote = document.querySelector("#menuResultNote");
 const menuResultIngredients = document.querySelector("#menuResultIngredients");
 const menuResultClose = document.querySelector(".menu-result-close");
 const pageViews = document.querySelectorAll("[data-page-view]");
+const contactForm = document.querySelector("#contactForm");
+const passwordToggle = document.querySelector(".password-toggle");
+const contactPassword = document.querySelector("#contactPassword");
+const contactFormStatus = document.querySelector("#contactFormStatus");
 
 const pageTitles = {
   home: "aroma Coffee & More",
@@ -323,6 +345,92 @@ function itemMatchesSearch(item, normalizedQuery) {
   return englishName.includes(normalizedQuery) || georgianName.includes(normalizedQuery);
 }
 
+function debounce(callback, delay = 300) {
+  let timeoutId;
+
+  function debounced(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback(...args), delay);
+  }
+
+  debounced.cancel = () => clearTimeout(timeoutId);
+
+  return debounced;
+}
+
+const contactValidationRules = {
+  contactName: {
+    pattern: /^[A-Za-zÀ-ÖØ-öø-ÿ\u10A0-\u10FF\s'-]{2,}$/,
+    message: "Name must contain at least two letters."
+  },
+  contactEmail: {
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+    message: "Enter a valid email address."
+  },
+  contactPhone: {
+    pattern: /^\+?[\d\s()-]{7,20}$/,
+    message: "Enter a valid phone number."
+  },
+  contactPassword: {
+    pattern: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
+    message: "Password must be at least 8 characters and include a letter and a number."
+  },
+  contactMessage: {
+    pattern: /^.{10,}$/s,
+    message: "Message must be at least 10 characters."
+  }
+};
+
+function setFieldError(field, message = "") {
+  const group = field.closest(".field-group");
+  const error = document.querySelector(`#${field.id}Error`);
+  if (group) group.classList.toggle("invalid", Boolean(message));
+  if (error) error.textContent = message ? t(message) : "";
+}
+
+function validateContactField(field) {
+  const rule = contactValidationRules[field.id];
+  if (!rule) return true;
+  const value = field.value.trim();
+  const valid = rule.pattern.test(value);
+  setFieldError(field, valid ? "" : rule.message);
+  return valid;
+}
+
+function setupContactForm() {
+  if (!contactForm) return;
+  const fields = Array.from(contactForm.querySelectorAll("input, textarea"));
+
+  fields.forEach((field) => {
+    field.addEventListener("input", () => {
+      if (contactFormStatus) contactFormStatus.textContent = "";
+      validateContactField(field);
+    });
+  });
+
+  contactForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const isValid = fields.map(validateContactField).every(Boolean);
+    if (!isValid) {
+      if (contactFormStatus) contactFormStatus.textContent = "";
+      return;
+    }
+    contactForm.reset();
+    fields.forEach((field) => setFieldError(field));
+    if (contactFormStatus) contactFormStatus.textContent = t("Thanks! Your message passed validation.");
+  });
+}
+
+function setupPasswordToggle() {
+  if (!passwordToggle || !contactPassword) return;
+  passwordToggle.addEventListener("click", () => {
+    const showPassword = contactPassword.type === "password";
+    contactPassword.type = showPassword ? "text" : "password";
+    passwordToggle.textContent = t(showPassword ? "Hide" : "Show");
+    passwordToggle.setAttribute("aria-label", t(showPassword ? "Hide" : "Show"));
+  });
+}
+
 function openMenuResult(item) {
   if (!menuResultModal) return;
   currentMenuResult = item;
@@ -348,7 +456,7 @@ function searchMenu(query) {
   const normalized = query.trim().toLowerCase();
   closeMenuResult();
 
-  if (normalized.length < 3) {
+  if (!normalized) {
     menuSearchStatus.textContent = "";
     if (drinkGrid) drinkGrid.hidden = false;
     renderFullMenu();
@@ -419,14 +527,21 @@ function translateStaticContent() {
     languageToggle.setAttribute("aria-label", currentLanguage === "ka" ? "Switch to English" : "ქართულ ენაზე გადართვა");
   }
 
+  if (passwordToggle && contactPassword) {
+    const key = contactPassword.type === "password" ? "Show" : "Hide";
+    passwordToggle.textContent = t(key);
+    passwordToggle.setAttribute("aria-label", t(key));
+  }
+
+  if (contactForm) {
+    contactForm.querySelectorAll(".field-group.invalid input, .field-group.invalid textarea").forEach(validateContactField);
+  }
 }
 
 function setupLanguageToggle() {
-  if (!navbar || document.querySelector(".language-toggle")) return;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "language-toggle";
-  navbar.insertBefore(button, navToggle);
+  const button = document.querySelector(".language-toggle");
+  if (!button) return;
+
   button.addEventListener("click", () => {
     currentLanguage = currentLanguage === "ka" ? "en" : "ka";
     localStorage.setItem("aroma-language", currentLanguage);
@@ -475,18 +590,26 @@ function setupCookieBanner() {
   });
 }
 
+function revealVisibleSections() {
+  document.querySelectorAll(".section-reveal:not(.visible)").forEach((element) => {
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.85) {
+      element.classList.add("visible");
+    }
+  });
+}
+
 function setupRevealAnimation() {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add("visible");
-    });
-  }, { threshold: 0.15 });
-  document.querySelectorAll(".section-reveal").forEach((element) => observer.observe(element));
+  revealVisibleSections();
+  window.addEventListener("scroll", revealVisibleSections);
+  window.addEventListener("resize", revealVisibleSections);
 }
 
 renderDrinks();
 renderFullMenu();
 setupLanguageToggle();
+setupPasswordToggle();
+setupContactForm();
 loadCustomers();
 setupCookieBanner();
 setupRevealAnimation();
@@ -511,11 +634,14 @@ if (navToggle && navLinks) {
 }
 
 if (menuSearchForm && menuSearchInput) {
+  const debouncedSearchMenu = debounce((query) => searchMenu(query), 300);
+
   menuSearchForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    debouncedSearchMenu.cancel();
     searchMenu(menuSearchInput.value);
   });
-  menuSearchInput.addEventListener("input", () => searchMenu(menuSearchInput.value));
+  menuSearchInput.addEventListener("input", () => debouncedSearchMenu(menuSearchInput.value));
 }
 
 if (menuResultClose) {

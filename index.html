@@ -4,37 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>aroma Coffee & More</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="reset.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav class="navbar" aria-label="Main navigation">
-    <a class="brand" href="#home" aria-label="aroma home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 64 48" focusable="false">
-          <path class="logo-steam" d="M22 14c-4-5 5-7 1-12M32 14c-4-5 5-7 1-12M42 14c-4-5 5-7 1-12"/>
-          <path class="logo-cup" d="M14 18h30v10c0 8-6 14-15 14S14 36 14 28V18Z"/>
-          <path class="logo-cup" d="M44 21h5c5 0 7 4 6 8-1 5-5 7-11 7"/>
-          <path class="logo-cup" d="M10 42h39"/>
-          <path class="logo-fill" d="M19 22h20"/>
-        </svg>
-      </span>
-      <span><strong>aroma</strong><small>Coffee & More</small></span>
-    </a>
-    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-    <ul class="nav-links">
-      <li><a class="active" href="#home">Home</a></li>
-      <li><a href="#menu">Menu</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+  <header class="global-header">
+    <nav class="navbar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="aroma home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 48" focusable="false">
+            <path class="logo-steam" d="M22 14c-4-5 5-7 1-12M32 14c-4-5 5-7 1-12M42 14c-4-5 5-7 1-12"/>
+            <path class="logo-cup" d="M14 18h30v10c0 8-6 14-15 14S14 36 14 28V18Z"/>
+            <path class="logo-cup" d="M44 21h5c5 0 7 4 6 8-1 5-5 7-11 7"/>
+            <path class="logo-cup" d="M10 42h39"/>
+            <path class="logo-fill" d="M19 22h20"/>
+          </svg>
+        </span>
+        <span><strong>aroma</strong><small>Coffee & More</small></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links">
+        <li><button class="language-toggle" type="button">KA</button></li>
+        <li><a class="active" href="#home">Home</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
 
+  <main id="mainContent">
   <div class="page-view" data-page-view="home">
     <header class="site-header" id="home">
       <section class="hero section-reveal">
@@ -50,7 +51,7 @@
       </section>
     </header>
 
-    <main>
+    <div class="view-content">
       <section class="interior-preview">
         <div class="center-title section-reveal">
           <p class="eyebrow">Inside aroma</p>
@@ -70,14 +71,14 @@
         </div>
         <div class="testimonial-grid section-reveal" id="testimonialGrid"></div>
       </section>
-    </main>
+    </div>
   </div>
 
   <div class="page-view" data-page-view="menu" hidden>
     <header class="site-header page-header">
       <section class="page-title section-reveal"><p class="eyebrow">Our Menu</p><h1>Popular Drinks</h1></section>
     </header>
-    <main>
+    <div class="view-content">
       <section class="menu-section page-section" id="menu">
         <div class="section-head">
           <div>
@@ -96,16 +97,16 @@
         <div class="drink-grid section-reveal" id="drinkGrid"></div>
         <div class="full-menu section-reveal" id="fullMenu"></div>
       </section>
-    </main>
+    </div>
   </div>
 
   <div class="page-view" data-page-view="about" hidden>
     <header class="site-header page-header">
       <section class="page-title section-reveal"><p class="eyebrow">About Us</p><h1>Passion for coffee</h1></section>
     </header>
-    <main>
+    <div class="view-content">
       <section class="about page-section" id="about">
-        <div class="about-media section-reveal"><div class="photo crop cafe"></div><div class="photo crop beans"></div></div>
+        <div class="about-media section-reveal"><div class="photo crop cafe"></div></div>
         <div class="about-copy section-reveal">
           <p class="eyebrow">About Us</p>
           <h2>Passion for coffee,<br>made for you.</h2>
@@ -117,14 +118,14 @@
           </div>
         </div>
       </section>
-    </main>
+    </div>
   </div>
 
   <div class="page-view" data-page-view="contact" hidden>
     <header class="site-header page-header">
       <section class="page-title section-reveal"><p class="eyebrow">Contact Us</p><h1>Visit aroma</h1></section>
     </header>
-    <main>
+    <div class="view-content">
       <section class="contact page-section" id="contact">
         <div class="contact-info section-reveal">
           <p class="eyebrow">Contact Us</p>
@@ -136,9 +137,42 @@
             <li><span>H</span>Mon - Sun: 8:00 AM - 10:00 PM</li>
           </ul>
         </div>
+        <form class="contact-form section-reveal" id="contactForm" novalidate>
+          <div class="field-group">
+            <label for="contactName">Full name</label>
+            <input type="text" id="contactName" name="name" placeholder="Nino Beridze" autocomplete="name" required>
+            <small class="field-error" id="contactNameError"></small>
+          </div>
+          <div class="field-group">
+            <label for="contactEmail">Email address</label>
+            <input type="email" id="contactEmail" name="email" placeholder="name@example.com" autocomplete="email" required>
+            <small class="field-error" id="contactEmailError"></small>
+          </div>
+          <div class="field-group">
+            <label for="contactPhone">Phone number</label>
+            <input type="tel" id="contactPhone" name="phone" placeholder="+995 555 12 34 56" autocomplete="tel" required>
+            <small class="field-error" id="contactPhoneError"></small>
+          </div>
+          <div class="field-group">
+            <label for="contactPassword">Member password</label>
+            <div class="password-field">
+              <input type="password" id="contactPassword" name="password" placeholder="Create a password" autocomplete="new-password" required>
+              <button class="password-toggle" type="button" aria-controls="contactPassword">Show</button>
+            </div>
+            <small class="field-error" id="contactPasswordError"></small>
+          </div>
+          <div class="field-group field-wide">
+            <label for="contactMessage">Message</label>
+            <textarea id="contactMessage" name="message" placeholder="Tell us how we can help" required></textarea>
+            <small class="field-error" id="contactMessageError"></small>
+          </div>
+          <button class="contact-submit" type="submit">Send message</button>
+          <p class="form-status" id="contactFormStatus" role="status"></p>
+        </form>
       </section>
-    </main>
+    </div>
   </div>
+  </main>
 
   <div class="menu-result-modal" id="menuResultModal" hidden>
     <div class="menu-result-card" role="dialog" aria-modal="true" aria-labelledby="menuResultTitle">
