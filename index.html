@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>aroma Coffee & More</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="reset.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar" aria-label="Main navigation">
+    <a class="brand" href="#home" aria-label="aroma home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 48" focusable="false">
+          <path class="logo-steam" d="M22 14c-4-5 5-7 1-12M32 14c-4-5 5-7 1-12M42 14c-4-5 5-7 1-12"/>
+          <path class="logo-cup" d="M14 18h30v10c0 8-6 14-15 14S14 36 14 28V18Z"/>
+          <path class="logo-cup" d="M44 21h5c5 0 7 4 6 8-1 5-5 7-11 7"/>
+          <path class="logo-cup" d="M10 42h39"/>
+          <path class="logo-fill" d="M19 22h20"/>
+        </svg>
+      </span>
+      <span><strong>aroma</strong><small>Coffee & More</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links">
+      <li><a class="active" href="#home">Home</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-view" data-page-view="home">
+    <header class="site-header" id="home">
+      <section class="hero section-reveal">
+        <div class="hero-copy">
+          <p class="eyebrow">Coffee That Connects</p>
+          <h1>Good days<br>start with <span>coffee</span></h1>
+          <p class="hero-text">We serve carefully sourced, expertly brewed coffee to make every moment better.</p>
+          <div class="hero-buttons">
+            <a class="btn primary" href="#menu">Explore Menu</a>
+            <a class="btn outline story-btn" href="#about"><span>▷</span> Our Story</a>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main>
+      <section class="interior-preview">
+        <div class="center-title section-reveal">
+          <p class="eyebrow">Inside aroma</p>
+          <h2>Warm Corners & Coffee</h2>
+        </div>
+        <div class="interior-grid section-reveal">
+          <article class="interior-card interior-main"><div><h3>Barista Bar</h3><p>Watch fresh coffee prepared in a calm, welcoming space.</p></div></article>
+          <article class="interior-card interior-lounge"><div><h3>Cozy Tables</h3><p>Soft light, quiet seats, and room for slow conversations.</p></div></article>
+          <article class="interior-card interior-details"><div><h3>Fresh Aroma</h3><p>Warm coffee details that make every visit feel familiar.</p></div></article>
+        </div>
+      </section>
+
+      <section class="testimonials home-testimonials">
+        <div class="center-title section-reveal">
+          <p class="eyebrow">What Our Customers Say</p>
+          <h2>Happy Customers</h2>
+        </div>
+        <div class="testimonial-grid section-reveal" id="testimonialGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="page-view" data-page-view="menu" hidden>
+    <header class="site-header page-header">
+      <section class="page-title section-reveal"><p class="eyebrow">Our Menu</p><h1>Popular Drinks</h1></section>
+    </header>
+    <main>
+      <section class="menu-section page-section" id="menu">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Freshly Brewed</p>
+            <h2>Popular Drinks</h2>
+          </div>
+        </div>
+        <form class="menu-search" id="menuSearchForm" role="search">
+          <label>
+            <span>Search menu</span>
+            <input type="search" id="menuSearchInput" placeholder="Search coffee, dessert, salad, tea..." autocomplete="off">
+          </label>
+          <button type="submit">Search</button>
+          <p class="menu-search-status" id="menuSearchStatus" role="status"></p>
+        </form>
+        <div class="drink-grid section-reveal" id="drinkGrid"></div>
+        <div class="full-menu section-reveal" id="fullMenu"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="page-view" data-page-view="about" hidden>
+    <header class="site-header page-header">
+      <section class="page-title section-reveal"><p class="eyebrow">About Us</p><h1>Passion for coffee</h1></section>
+    </header>
+    <main>
+      <section class="about page-section" id="about">
+        <div class="about-media section-reveal"><div class="photo crop cafe"></div><div class="photo crop beans"></div></div>
+        <div class="about-copy section-reveal">
+          <p class="eyebrow">About Us</p>
+          <h2>Passion for coffee,<br>made for you.</h2>
+          <p>We are a local coffee shop with a love for great coffee and community. Every cup is brewed with care using the finest beans from around the world.</p>
+          <div class="features">
+            <article><h3>Premium Quality</h3><p>We use the best beans and fresh ingredients.</p></article>
+            <article><h3>Expert Baristas</h3><p>Skilled hands that brew perfection in every cup.</p></article>
+            <article><h3>Cozy Place</h3><p>A warm and friendly atmosphere for all.</p></article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="page-view" data-page-view="contact" hidden>
+    <header class="site-header page-header">
+      <section class="page-title section-reveal"><p class="eyebrow">Contact Us</p><h1>Visit aroma</h1></section>
+    </header>
+    <main>
+      <section class="contact page-section" id="contact">
+        <div class="contact-info section-reveal">
+          <p class="eyebrow">Contact Us</p>
+          <h2>We'd love to hear from you!</h2>
+          <ul>
+            <li><span>P</span>123 Coffee Street, Tbilisi, Georgia</li>
+            <li><span>T</span>+995 555 12 34 56</li>
+            <li><span>E</span>hello@aroma.ge</li>
+            <li><span>H</span>Mon - Sun: 8:00 AM - 10:00 PM</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="menu-result-modal" id="menuResultModal" hidden>
+    <div class="menu-result-card" role="dialog" aria-modal="true" aria-labelledby="menuResultTitle">
+      <button class="menu-result-close" type="button" aria-label="Close">x</button>
+      <div class="menu-result-image" id="menuResultImage"></div>
+      <div class="menu-result-copy">
+        <p class="eyebrow">Menu Match</p>
+        <h3 id="menuResultTitle"></h3>
+        <strong id="menuResultPrice"></strong>
+        <p id="menuResultNote"></p>
+        <h4>Ingredients</h4>
+        <ul id="menuResultIngredients"></ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a class="brand footer-brand" href="#home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 48" focusable="false">
+              <path class="logo-steam" d="M22 14c-4-5 5-7 1-12M32 14c-4-5 5-7 1-12M42 14c-4-5 5-7 1-12"/>
+              <path class="logo-cup" d="M14 18h30v10c0 8-6 14-15 14S14 36 14 28V18Z"/>
+              <path class="logo-cup" d="M44 21h5c5 0 7 4 6 8-1 5-5 7-11 7"/>
+              <path class="logo-cup" d="M10 42h39"/>
+              <path class="logo-fill" d="M19 22h20"/>
+            </svg>
+          </span>
+          <span><strong>aroma</strong><small>Coffee & More</small></span>
+        </a>
+        <div class="socials"><a href="#">f</a><a href="#">ig</a><a href="#">x</a><a href="#">tt</a></div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <a href="#home">Home</a>
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div>
+        <h3>Opening Hours</h3>
+        <p>Mon - Fri: 7:00 AM - 9:00 PM<br>Saturday: 8:00 AM - 10:00 PM<br>Sunday: 8:00 AM - 8:00 PM</p>
+      </div>
+    </div>
+  </footer>
+
+  <aside class="cookie-banner" id="cookieBanner">
+    <p>We use cookies to improve your experience on our website.</p>
+    <button type="button" id="acceptCookies">Accept</button>
+    <a href="#">Learn more</a>
+  </aside>
+  <script src="script.js"></script>
+</body>
+</html>
