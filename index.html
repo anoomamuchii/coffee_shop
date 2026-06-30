@@ -34,6 +34,18 @@
         <li><a href="#menu">Menu</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li>
+          <button class="basket-nav" type="button" id="basketNavButton" aria-label="Open basket">
+            <span class="basket-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M7 8h12l-1.4 7.2a2 2 0 0 1-2 1.6H9.2a2 2 0 0 1-2-1.6L5.8 4H3"/>
+                <circle cx="9.5" cy="20" r="1.2"/>
+                <circle cx="16.5" cy="20" r="1.2"/>
+              </svg>
+            </span>
+            <span class="basket-nav-count" id="basketNavCount">0</span>
+          </button>
+        </li>
       </ul>
     </nav>
   </header>
@@ -97,8 +109,31 @@
           <button type="submit">Search</button>
           <p class="menu-search-status" id="menuSearchStatus" role="status"></p>
         </form>
-        <div class="drink-grid section-reveal" id="drinkGrid"></div>
         <div class="full-menu section-reveal" id="fullMenu"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="page-view" data-page-view="basket" hidden>
+    <header class="site-header page-header">
+      <section class="page-title section-reveal"><p class="eyebrow">Your Basket</p><h1>Order Basket</h1></section>
+    </header>
+    <div class="view-content">
+      <section class="basket-panel page-section section-reveal" id="basketPanel" aria-labelledby="basketTitle">
+        <div class="basket-head">
+          <div>
+            <p class="eyebrow">Your Basket</p>
+            <h2 id="basketTitle">Order Basket</h2>
+          </div>
+          <strong id="basketCount">0 items</strong>
+        </div>
+        <div class="basket-items" id="basketItems">
+          <p class="basket-empty">Your basket is empty.</p>
+        </div>
+        <div class="basket-total">
+          <span>Total</span>
+          <strong id="basketTotal">0.00 GEL</strong>
+        </div>
       </section>
     </div>
   </div>
@@ -143,31 +178,31 @@
         <form class="contact-form section-reveal" id="contactForm" novalidate>
           <div class="field-group">
             <label for="contactName">Full name</label>
-            <input type="text" id="contactName" name="name" placeholder="Nino Beridze" autocomplete="name" required>
-            <small class="field-error" id="contactNameError"></small>
+            <input type="text" id="contactName" name="name" placeholder="Nino Beridze" autocomplete="name" required aria-describedby="contactNameError">
+            <small class="field-error" id="contactNameError" role="alert"></small>
           </div>
           <div class="field-group">
             <label for="contactEmail">Email address</label>
-            <input type="email" id="contactEmail" name="email" placeholder="name@example.com" autocomplete="email" required>
-            <small class="field-error" id="contactEmailError"></small>
+            <input type="email" id="contactEmail" name="email" placeholder="name@example.com" autocomplete="email" required aria-describedby="contactEmailError">
+            <small class="field-error" id="contactEmailError" role="alert"></small>
           </div>
           <div class="field-group">
             <label for="contactPhone">Phone number</label>
-            <input type="tel" id="contactPhone" name="phone" placeholder="+995 555 12 34 56" autocomplete="tel" required>
-            <small class="field-error" id="contactPhoneError"></small>
+            <input type="tel" id="contactPhone" name="phone" placeholder="+995 555 12 34 56" autocomplete="tel" required aria-describedby="contactPhoneError">
+            <small class="field-error" id="contactPhoneError" role="alert"></small>
           </div>
           <div class="field-group">
             <label for="contactPassword">Member password</label>
             <div class="password-field">
-              <input type="password" id="contactPassword" name="password" placeholder="Create a password" autocomplete="new-password" required>
+              <input type="password" id="contactPassword" name="password" placeholder="Create a password" autocomplete="new-password" required aria-describedby="contactPasswordError">
               <button class="password-toggle" type="button" aria-controls="contactPassword">Show</button>
             </div>
-            <small class="field-error" id="contactPasswordError"></small>
+            <small class="field-error" id="contactPasswordError" role="alert"></small>
           </div>
           <div class="field-group field-wide">
             <label for="contactMessage">Message</label>
-            <textarea id="contactMessage" name="message" placeholder="Tell us how we can help" required></textarea>
-            <small class="field-error" id="contactMessageError"></small>
+            <textarea id="contactMessage" name="message" placeholder="Tell us how we can help" required aria-describedby="contactMessageError"></textarea>
+            <small class="field-error" id="contactMessageError" role="alert"></small>
           </div>
           <button class="contact-submit" type="submit">Send message</button>
           <p class="form-status" id="contactFormStatus" role="status"></p>

@@ -84,6 +84,16 @@ const ka = {
   "Search Results": "ძებნის შედეგები",
   "Menu Match": "ნაპოვნია მენიუში",
   "Ingredients": "ინგრედიენტები",
+  "Coffee": "ყავა",
+  "Add to basket": "კალათაში დამატება",
+  "Your Basket": "თქვენი კალათა",
+  "Order Basket": "შეკვეთის კალათა",
+  "Your basket is empty.": "თქვენი კალათა ცარიელია.",
+  "Total": "ჯამი",
+  "items": "პროდუქტი",
+  "item": "პროდუქტი",
+  "Remove": "წაშლა",
+  "Open basket": "კალათის გახსნა",
   "Desserts": "დესერტები",
   "Salads": "სალათები",
   "Teas": "ჩაი",
@@ -115,10 +125,15 @@ const ka = {
   "Show": "ჩვენება",
   "Hide": "დამალვა",
   "Send message": "შეტყობინების გაგზავნა",
+  "Full name is required.": "სრული სახელი სავალდებულოა.",
   "Name must contain at least two letters.": "სახელი უნდა შეიცავდეს მინიმუმ ორ ასოს.",
+  "Email address is required.": "ელფოსტა სავალდებულოა.",
   "Enter a valid email address.": "შეიყვანეთ სწორი ელფოსტა.",
+  "Phone number is required.": "ტელეფონის ნომერი სავალდებულოა.",
   "Enter a valid phone number.": "შეიყვანეთ სწორი ტელეფონის ნომერი.",
+  "Password is required.": "პაროლი სავალდებულოა.",
   "Password must be at least 8 characters and include a letter and a number.": "პაროლი უნდა იყოს მინიმუმ 8 სიმბოლო და შეიცავდეს ასოსა და ციფრს.",
+  "Message is required.": "შეტყობინება სავალდებულოა.",
   "Message must be at least 10 characters.": "შეტყობინება უნდა იყოს მინიმუმ 10 სიმბოლო.",
   "Thanks! Your message passed validation.": "მადლობა! თქვენი შეტყობინება წარმატებით შემოწმდა.",
   "123 Coffee Street, Tbilisi, Georgia": "ყავის ქუჩა 123, თბილისი, საქართველო",
@@ -224,8 +239,8 @@ if (requestedLanguage === "ka" || requestedLanguage === "en") {
 let currentLanguage = localStorage.getItem("aroma-language") || "en";
 let currentCustomers = fallbackCustomers;
 let currentMenuResult = null;
+let basket = [];
 
-const drinkGrid = document.querySelector("#drinkGrid");
 const testimonialGrid = document.querySelector("#testimonialGrid");
 const navbar = document.querySelector(".navbar");
 const navToggle = document.querySelector(".nav-toggle");
@@ -247,10 +262,16 @@ const contactForm = document.querySelector("#contactForm");
 const passwordToggle = document.querySelector(".password-toggle");
 const contactPassword = document.querySelector("#contactPassword");
 const contactFormStatus = document.querySelector("#contactFormStatus");
+const basketItems = document.querySelector("#basketItems");
+const basketCount = document.querySelector("#basketCount");
+const basketTotal = document.querySelector("#basketTotal");
+const basketNavButton = document.querySelector("#basketNavButton");
+const basketNavCount = document.querySelector("#basketNavCount");
 
 const pageTitles = {
   home: "aroma Coffee & More",
   menu: "Menu | aroma",
+  basket: "Basket | aroma",
   about: "About | aroma",
   contact: "Contact | aroma"
 };
@@ -284,6 +305,14 @@ function menuPhoto(item) {
   return item.photo ? `<img src="${item.photo}" alt="${t(item.name)}" loading="lazy" onerror="this.remove()">` : "";
 }
 
+function getMenuItemKey(item) {
+  return item.name;
+}
+
+function menuActionButton(item) {
+  return `<button class="add-basket-btn" type="button" data-add-to-basket="${getMenuItemKey(item)}">${t("Add to basket")}</button>`;
+}
+
 function menuCard(item) {
   return `
     <article class="menu-list-item">
@@ -292,25 +321,21 @@ function menuCard(item) {
         <h4>${t(item.name)}</h4>
         <p>${t(item.note)}</p>
       </div>
-      <strong>${item.price}</strong>
+      <footer>
+        <strong>${item.price}</strong>
+        ${menuActionButton(item)}
+      </footer>
     </article>
   `;
 }
 
-function renderDrinks() {
-  if (!drinkGrid) return;
-  drinkGrid.innerHTML = drinks.map((drink) => `
-    <article class="drink-card">
-      <div class="drink-img ${drink.img}" role="img" aria-label="${t(drink.name)}">${menuPhoto(drink)}</div>
-      <h3>${t(drink.name)}</h3>
-      <footer><span>${drink.price}</span></footer>
-    </article>
-  `).join("");
-}
-
 function renderFullMenu() {
   if (!fullMenu) return;
-  fullMenu.innerHTML = fullMenuGroups.map((group) => `
+  const groups = [
+    { title: "Coffee", items: drinks },
+    ...fullMenuGroups
+  ];
+  fullMenu.innerHTML = groups.map((group) => `
     <section class="menu-category">
       <h3>${t(group.title)}</h3>
       <div class="menu-list">
@@ -334,7 +359,7 @@ function renderMenuSearchResults(matches) {
 
 function getSearchableMenuItems() {
   return [
-    ...drinks.map((item) => ({ ...item, category: "Popular Drinks" })),
+    ...drinks.map((item) => ({ ...item, category: "Coffee" })),
     ...fullMenuGroups.flatMap((group) => group.items.map((item) => ({ ...item, category: group.title })))
   ];
 }
@@ -343,6 +368,124 @@ function itemMatchesSearch(item, normalizedQuery) {
   const englishName = item.name.toLowerCase();
   const georgianName = t(item.name).toLowerCase();
   return englishName.includes(normalizedQuery) || georgianName.includes(normalizedQuery);
+}
+
+function getMenuItemByKey(key) {
+  return getSearchableMenuItems().find((item) => getMenuItemKey(item) === key);
+}
+
+function priceToNumber(price) {
+  return Number.parseFloat(price) || 0;
+}
+
+function formatGel(value) {
+  return `${value.toFixed(2)} GEL`;
+}
+
+function addToBasket(key) {
+  const item = getMenuItemByKey(key);
+  if (!item) return;
+  const existing = basket.find((entry) => entry.key === key);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    basket.push({
+      key,
+      name: item.name,
+      price: item.price,
+      quantity: 1
+    });
+  }
+  renderBasket();
+}
+
+function updateBasketQuantity(key, change) {
+  const entry = basket.find((item) => item.key === key);
+  if (!entry) return;
+  entry.quantity += change;
+  if (entry.quantity <= 0) {
+    basket = basket.filter((item) => item.key !== key);
+  }
+  renderBasket();
+}
+
+function removeFromBasket(key) {
+  basket = basket.filter((item) => item.key !== key);
+  renderBasket();
+}
+
+function getBasketTotals() {
+  return basket.reduce((summary, item) => {
+    summary.quantity += item.quantity;
+    summary.total += priceToNumber(item.price) * item.quantity;
+    return summary;
+  }, { quantity: 0, total: 0 });
+}
+
+function renderBasket() {
+  if (!basketItems || !basketCount || !basketTotal) return;
+  const totals = getBasketTotals();
+  basketCount.textContent = `${totals.quantity} ${t(totals.quantity === 1 ? "item" : "items")}`;
+  basketTotal.textContent = formatGel(totals.total);
+  if (basketNavCount) basketNavCount.textContent = String(totals.quantity);
+  if (basketNavButton) basketNavButton.setAttribute("aria-label", `${t("Open basket")} (${totals.quantity})`);
+
+  if (!basket.length) {
+    basketItems.innerHTML = `<p class="basket-empty">${t("Your basket is empty.")}</p>`;
+    return;
+  }
+
+  basketItems.innerHTML = basket.map((item) => `
+    <article class="basket-item">
+      <div>
+        <h3>${t(item.name)}</h3>
+        <p>${item.price}</p>
+      </div>
+      <div class="basket-quantity" aria-label="${t(item.name)} quantity">
+        <button type="button" data-basket-decrease="${item.key}">-</button>
+        <span>${item.quantity}</span>
+        <button type="button" data-basket-increase="${item.key}">+</button>
+      </div>
+      <strong>${formatGel(priceToNumber(item.price) * item.quantity)}</strong>
+      <button class="basket-remove" type="button" data-basket-remove="${item.key}">${t("Remove")}</button>
+    </article>
+  `).join("");
+}
+
+function setupBasket() {
+  if (basketNavButton) {
+    basketNavButton.addEventListener("click", () => {
+      window.location.hash = "basket";
+      navLinks?.classList.remove("open");
+      navToggle?.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  document.addEventListener("click", (event) => {
+    const addButton = event.target.closest("[data-add-to-basket]");
+    if (addButton) {
+      addToBasket(addButton.dataset.addToBasket);
+      return;
+    }
+
+    const increaseButton = event.target.closest("[data-basket-increase]");
+    if (increaseButton) {
+      updateBasketQuantity(increaseButton.dataset.basketIncrease, 1);
+      return;
+    }
+
+    const decreaseButton = event.target.closest("[data-basket-decrease]");
+    if (decreaseButton) {
+      updateBasketQuantity(decreaseButton.dataset.basketDecrease, -1);
+      return;
+    }
+
+    const removeButton = event.target.closest("[data-basket-remove]");
+    if (removeButton) {
+      removeFromBasket(removeButton.dataset.basketRemove);
+    }
+  });
+
 }
 
 function debounce(callback, delay = 300) {
@@ -361,22 +504,27 @@ function debounce(callback, delay = 300) {
 const contactValidationRules = {
   contactName: {
     pattern: /^[A-Za-zÀ-ÖØ-öø-ÿ\u10A0-\u10FF\s'-]{2,}$/,
+    requiredMessage: "Full name is required.",
     message: "Name must contain at least two letters."
   },
   contactEmail: {
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,
+    requiredMessage: "Email address is required.",
     message: "Enter a valid email address."
   },
   contactPhone: {
     pattern: /^\+?[\d\s()-]{7,20}$/,
+    requiredMessage: "Phone number is required.",
     message: "Enter a valid phone number."
   },
   contactPassword: {
     pattern: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
+    requiredMessage: "Password is required.",
     message: "Password must be at least 8 characters and include a letter and a number."
   },
   contactMessage: {
     pattern: /^.{10,}$/s,
+    requiredMessage: "Message is required.",
     message: "Message must be at least 10 characters."
   }
 };
@@ -384,6 +532,7 @@ const contactValidationRules = {
 function setFieldError(field, message = "") {
   const group = field.closest(".field-group");
   const error = document.querySelector(`#${field.id}Error`);
+  field.setAttribute("aria-invalid", message ? "true" : "false");
   if (group) group.classList.toggle("invalid", Boolean(message));
   if (error) error.textContent = message ? t(message) : "";
 }
@@ -392,6 +541,10 @@ function validateContactField(field) {
   const rule = contactValidationRules[field.id];
   if (!rule) return true;
   const value = field.value.trim();
+  if (!value) {
+    setFieldError(field, rule.requiredMessage);
+    return false;
+  }
   const valid = rule.pattern.test(value);
   setFieldError(field, valid ? "" : rule.message);
   return valid;
@@ -402,21 +555,37 @@ function setupContactForm() {
   const fields = Array.from(contactForm.querySelectorAll("input, textarea"));
 
   fields.forEach((field) => {
+    field.setAttribute("aria-invalid", "false");
+
+    field.addEventListener("blur", () => {
+      field.dataset.touched = "true";
+      validateContactField(field);
+    });
+
     field.addEventListener("input", () => {
       if (contactFormStatus) contactFormStatus.textContent = "";
-      validateContactField(field);
+      if (field.dataset.touched === "true" || field.closest(".field-group")?.classList.contains("invalid")) {
+        validateContactField(field);
+      }
     });
   });
 
   contactForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    fields.forEach((field) => {
+      field.dataset.touched = "true";
+    });
     const isValid = fields.map(validateContactField).every(Boolean);
     if (!isValid) {
       if (contactFormStatus) contactFormStatus.textContent = "";
+      fields.find((field) => field.getAttribute("aria-invalid") === "true")?.focus();
       return;
     }
     contactForm.reset();
-    fields.forEach((field) => setFieldError(field));
+    fields.forEach((field) => {
+      field.dataset.touched = "false";
+      setFieldError(field);
+    });
     if (contactFormStatus) contactFormStatus.textContent = t("Thanks! Your message passed validation.");
   });
 }
@@ -458,7 +627,6 @@ function searchMenu(query) {
 
   if (!normalized) {
     menuSearchStatus.textContent = "";
-    if (drinkGrid) drinkGrid.hidden = false;
     renderFullMenu();
     return;
   }
@@ -466,13 +634,11 @@ function searchMenu(query) {
   const matches = getSearchableMenuItems().filter((item) => itemMatchesSearch(item, normalized));
 
   if (!matches.length) {
-    if (drinkGrid) drinkGrid.hidden = true;
     if (fullMenu) fullMenu.innerHTML = "";
     menuSearchStatus.textContent = t("No results found");
     return;
   }
 
-  if (drinkGrid) drinkGrid.hidden = true;
   menuSearchStatus.textContent = "";
   renderMenuSearchResults(matches);
 }
@@ -545,13 +711,13 @@ function setupLanguageToggle() {
   button.addEventListener("click", () => {
     currentLanguage = currentLanguage === "ka" ? "en" : "ka";
     localStorage.setItem("aroma-language", currentLanguage);
-    renderDrinks();
     if (menuSearchInput?.value.trim()) {
       searchMenu(menuSearchInput.value);
     } else {
       renderFullMenu();
     }
     renderTestimonials(currentCustomers);
+    renderBasket();
     if (currentMenuResult) openMenuResult(currentMenuResult);
     translateStaticContent();
   });
@@ -605,9 +771,10 @@ function setupRevealAnimation() {
   window.addEventListener("resize", revealVisibleSections);
 }
 
-renderDrinks();
 renderFullMenu();
+renderBasket();
 setupLanguageToggle();
+setupBasket();
 setupPasswordToggle();
 setupContactForm();
 loadCustomers();
